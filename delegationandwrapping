@@ -1,0 +1,90 @@
+"""
+Delegation and wrapping:
+This topic takes us from simple "Object Oriented Programming" to Software Architecture patterns. Delegation and wrapping are the preferred ways to build complex
+systems they follow the principle of "Composition over Inheritance:.
+
+1. Delegation pattern definition:
+Delegation is a design pattern where an object (the Delegate) handles a request by passing it to a second object (the Delegatee) which actually has the logic
+to perform the task.
+
+Relationship: It is "Has-A" relationship rather than an "Is-A" relationship.
+Why we use: It avoids deep and rigid inheritance trees.If you want a classto have the functionality of three other classes, you don't inherit from all three
+you just delegate tasks to them.
+"""
+
+'''class SQLStorage:
+    def save(self, data):
+        return f"Saving '{data}' to SQL Database."
+    
+class CloudStorage:
+    def save(self, data):
+        return f"Uploading '{data}' to AWS S3."
+    
+class DataManager:
+    def __init__(self, storage_engines):
+        self.engine = storage_engines
+
+    def save_data(self, data):
+        return self.engine.save(data)
+    
+sql_mgr = DataManager(SQLStorage())
+print(sql_mgr.save_data("Srikanth Profile"))
+
+Cloud_mgr = DataManager(CloudStorage())
+print(Cloud_mgr.save_data("Srikanth Profile"))'''
+
+'''
+2. Wrapper classes:
+A wrapper Class (also known as Decorator Pattern) encapsulates an existing object to provide a modified or cleaner interface.
+    Purpose: It "wraps" a low-level or complex object in a "pretty envolope" that is easier for the rest of the program to use.
+    Industry use: Adding logging, encryption, or translation to an existing service without changing the service's source code.
+'''
+
+'''class RawConnection():
+    def send(self, message):
+        print(f"Sending raw data: {message}")
+
+class SecureWrapper:
+    def __init__(self, connection):
+        self._connection = connection
+
+    def send(self, message):
+        encrypted = message.upper()
+        print(f"--Wrapper Encryption Data---")
+        self._connection.send(encrypted)
+
+raw = RawConnection
+secure = SecureWrapper(raw)
+secure.send("Hello Class")'''
+
+'''
+3. Proxy pattern:
+The proxy Pattern uses a "Stand-in" object that controls access of the "Real" object, this is achieved using dynamic attributes hooks.
+
+The "Old" Hooks:
+    A.__getattr__(self, name)
+'''
+class HeavyDatabase:
+    def __init__(self):
+        print("Connecting to a very heavy database... (takes 3 seconds)")
+
+    def fetch_query(self):
+        return "data from query"
+    
+class DatabaseProxy:
+    def __init__(self):
+        self.real_db = None
+
+    def __getattr__(self, name):
+        #called when someone tries to access the db.fetch_query()
+        if self._real_db is None:
+            self._real_db = HeavyDatabase()
+
+        print(f"Proxy: Intercepting access to '{name}'")
+        return getattr(self._real.db, name)
+    
+db_proxy = DatabaseProxy()
+print("Proxy created, no connection yet")
+
+#the moment we access an attribute, __getattr__ triggers
+print(db_proxy.fetch_query())
